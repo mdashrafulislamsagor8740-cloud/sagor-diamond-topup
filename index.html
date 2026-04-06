@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAGOR DIAMOND TOP UP</title>
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#0b0f1a;color:white}
+header{background:#020617;padding:15px;text-align:center;font-size:24px;color:#00e5ff}
+nav{display:flex;justify-content:center;gap:5px;background:#111827;padding:8px;flex-wrap:wrap;font-size:12px}
+nav a{color:white;text-decoration:none;cursor:pointer;padding:5px}
+.container{max-width:500px;margin:auto;padding:10px}
+.card{background:#1f2937;padding:15px;border-radius:10px;margin-bottom:15px}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border:none;border-radius:8px}
+button{width:100%;padding:10px;background:#00e5ff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.hidden{display:none}
+.wallet{background:#020617;padding:8px;border-radius:8px;text-align:center;font-size:14px}
+.chat-box{position:fixed;bottom:10px;right:10px;width:90%;max-width:300px;background:#111827;border-radius:10px;padding:8px;box-shadow:0 0 12px rgba(0,229,255,0.3);font-size:12px}
+.chat-box textarea{height:50px}
+.chat-messages{height:120px;overflow-y:auto;background:#020617;padding:5px;border-radius:6px;margin-bottom:5px}
+.notification{position:fixed;bottom:160px;right:10px;width:90%;max-width:250px;background:#111827;padding:8px;border-radius:6px;box-shadow:0 0 8px rgba(0,229,255,0.5);font-size:12px}
+</style>
+</head>
+<body>
+<header>SAGOR DIAMOND TOP UP</header>
+<nav>
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('register')">Register</a>
+<a onclick="showPage('login')">Login</a>
+<a onclick="showPage('wallet')">Wallet</a>
+<a onclick="showPage('deposit')">Deposit</a>
+<a onclick="showPage('topup')">Top-Up</a>
+<a onclick="showPage('history')">Orders</a>
+<a onclick="showPage('admin')">Admin</a>
+</nav>
+<div class="container">
+
+<div id="register" class="card hidden">
+<h2>Register</h2>
+<input id="regUser" placeholder="Username">
+<input id="regPass" type="password" placeholder="Password">
+<button onclick="registerUser()">Register</button>
+</div>
+
+<div id="login" class="card hidden">
+<h2>Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+</div>
+
+<div id="home" class="card hidden"><h2>Welcome</h2></div>
+
+<div id="wallet" class="card hidden">
+<h2>Wallet</h2>
+<div class="wallet">Balance: <span id="balance">0</span> BDT</div>
+</div>
+
+<div id="deposit" class="card hidden">
+<h2>Deposit (Demo)</h2>
+<select id="depositAmount">
+<option value="200">200 BDT</option>
+<option value="500">500 BDT</option>
+<option value="1000">1000 BDT</option>
+<option value="5000">5000 BDT</option>
+<option value="10000">10000 BDT</option>
+<option value="25000">25000 BDT</option>
+</select>
+<button onclick="deposit()">Add Balance</button>
+</div>
+
+<div id="topup" class="card hidden">
+<h2>Top-Up</h2>
+<select id="service"><option>Free Fire</option></select>
+<input id="userid" placeholder="User ID">
+<select id="package"><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select>
+<button onclick="topUp()">Top-Up</button>
+</div>
+
+<div id="history" class="card hidden">
+<h2>Orders</h2>
+<ul id="orderList"></ul>
+</div>
+
+<div id="admin" class="card hidden">
+<h2>Admin Dashboard</h2>
+<p>Total Users: <span id="totalUsers">0</span></p>
+<p>Total Balance: <span id="totalBalance">0</span> BDT</p>
+<p>Total Orders: <span id="totalOrders">0</span></p>
+<ul id="adminOrders"></ul>
+</div>
+
+</div>
+
+<div class="chat-box">
+<h3>Live Chat Support</h3>
+<div class="chat-messages" id="chatMessages"></div>
+<textarea id="chatInput" placeholder="Type your message..."></textarea>
+<button onclick="sendMessage()">Send</button>
+</div>
+<div class="notification" id="notify"></div>
+
+<script>
+let users=[];
+let currentUser=null;
+let orders=[];
+
+function showPage(page){['register','login','home','wallet','deposit','topup','history','admin'].forEach(p=>document.getElementById(p).classList.add('hidden'));
+document.getElementById(page).classList.remove('hidden');
+if(page=='wallet' && currentUser){document.getElementById('balance').innerText=currentUser.balance;}
+updateAdmin();}
+
+function registerUser(){
+let u=document.getElementById('regUser').value;
+let p=document.getElementById('regPass').value;
+if(!u||!p){alert('Fill all fields');return;}
+users.push({username:u,password:p,balance:0,orders:[]});
+alert('User registered!');
+document.getElementById('regUser').value='';
+document.getElementById('regPass').value='';
+updateAdmin();
+}
+
+function loginUser(){
+let u=document.getElementById('username').value;
+let p=document.getElementById('password').value;
+let user=users.find(x=>x.username==u && x.password==p);
+if(user){currentUser=user;alert('Login success');showPage('home');} else alert('Invalid credentials');
+}
+
+function deposit(){
+if(!currentUser){alert('Login first'); return;}
+let amt=parseInt(document.getElementById('depositAmount').value);
+currentUser.balance+=amt;
+document.getElementById('balance').innerText=currentUser.balance;
+alert('Demo deposit added: '+amt+' BDT');
+updateAdmin();
+}
+
+function topUp(){
+if(!currentUser){alert('Login first'); return;}
+let cost=parseInt(document.getElementById('package').value);
+if(currentUser.balance<cost){alert('Not enough balance'); return;}
+currentUser.balance-=cost;
+document.getElementById('balance').innerText=currentUser.balance;
+let text=document.getElementById('service').value+' | '+document.getElementById('userid').value+' | '+cost+' Diamond';
+currentUser.orders.push(text);
+orders.push(text);
+let li=document.createElement('li');li.innerText=text;document.getElementById('orderList').appendChild(li);
+updateAdmin();
+alert('Top-Up Completed');
+}
+
+function updateAdmin(){
+let totalBalance=users.reduce((a,b)=>a+b.balance,0);
+let totalOrders=orders.length;
+document.getElementById('totalUsers').innerText=users.length;
+document.getElementById('totalBalance').innerText=totalBalance;
+document.getElementById('totalOrders').innerText=totalOrders;
+let adminOrders=document.getElementById('adminOrders');
+adminOrders.innerHTML='';
+orders.forEach(o=>{let li=document.createElement('li');li.innerText=o;adminOrders.appendChild(li);});
+}
+
+function sendMessage(){
+let msg=document.getElementById('chatInput').value;
+if(msg.trim()==='') return;
+let div=document.createElement('div'); div.innerText='You: '+msg; document.getElementById('chatMessages').appendChild(div);
+let reply=document.createElement('div'); reply.innerText='Support: Thank you! We will check your payment.'; document.getElementById('chatMessages').appendChild(reply);
+document.getElementById('chatInput').value='';
+}
+
+setInterval(()=>{
+if(users.length>0){
+let user=users[Math.floor(Math.random()*users.length)];
+let amount=[100,500,1000][Math.floor(Math.random()*3)];
+document.getElementById('notify').innerText='User '+user.username+' just purchased '+amount+' Diamonds';
+}
+},4000);
+
+showPage('register');
+</script>
+</body>
+</html>
